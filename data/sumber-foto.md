@@ -100,3 +100,7 @@ Foto model: ola szkolda, https://unsplash.com/@olaszkolda. Sebagian foto dipoton
 - foto-2.jpg: https://images.unsplash.com/photo-1718963581743-10d76f92d42f
 - foto-3.jpg: https://images.unsplash.com/photo-1708234165852-89c978e5e33d
 - foto-4.jpg: https://images.unsplash.com/photo-1779401810766-fc75ff0bdc52
+
+## footer
+
+- footer.jpg: https://images.unsplash.com/photo-1779401811143-a1906b60c7f9

@@ -5,12 +5,13 @@
   layar.jpg (2.4:1, minimal 2880px), closeup.jpg (portrait), detail.jpg (4:3),
   fullbody.jpg (1:2), pose-1.jpg sampai pose-4.jpg, proses-1.jpg sampai proses-7.jpg.
   Foto halaman About me ada di public/tentang/: potret.jpg (2:3), foto-1.jpg sampai foto-4.jpg.
+  Foto footer ada di public/footer.jpg (1.3:1, minimal 2880px, model di tengah dengan ruang kosong di atasnya).
   Foto yang ada sekarang sementara, diambil dari Unsplash (lihat sumber-foto.md). Timpa dengan nama yang sama.
   Foto yang belum ada diisi placeholder abu-abu oleh "npm run foto". File yang sudah ada tidak ditimpa.
 
   fokus  titik yang tidak boleh terpotong, dalam persen [kiri ke kanan, atas ke bawah]
   warna  warna utama pakaian, dipakai untuk tint latar yang sangat terang
-  teks   warna tulisan footer dan nama di landing mobile di atas foto itu: 'gelap' atau 'terang'
+  teks   warna tulisan di bagian atas foto itu, di landing mobile dan di footer: 'gelap' atau 'terang'
   teksBawah  sama, untuk tulisan di bagian bawah foto pada layar portrait
   rasio  lebar dibagi tinggi foto proses
   Mengganti slug berarti mengganti nama foldernya juga.
@@ -18,7 +19,7 @@
 
 type Fokus = [number, number]
 type Isi = { fokus: Fokus; alt: string }
-type AtasFoto = Isi & { teks: 'gelap' | 'terang' }
+type AtasFoto = Isi & { teks: 'gelap' | 'terang'; teksBawah: 'gelap' | 'terang' }
 export type Foto = Isi & { src: string; rasio: number }
 
 export const situs = {
@@ -29,6 +30,8 @@ export const situs = {
   email: 'ganti-email@example.com', // placeholder, ganti dengan alamat asli
   linkedin: 'https://www.linkedin.com/in/ganti-username', // placeholder, ganti dengan alamat profil asli
 }
+
+export const fotoFooter: Foto & AtasFoto = { src: '/footer.jpg', rasio: 1.3, teks: 'gelap', teksBawah: 'gelap', fokus: [50, 12], alt: 'Model mengayunkan kain organza hijau muda' }
 
 // Halaman About me. Ukuran dan letak foto diatur di globals.css, urutannya mengikuti daftar ini.
 export const tentang = {
@@ -47,8 +50,8 @@ const isi: {
   nama: string
   kalimat: string
   warna: string
-  layar: AtasFoto
-  closeup: AtasFoto & { teksBawah: 'gelap' | 'terang' }
+  layar: Isi
+  closeup: AtasFoto
   detail: Isi
   fullbody: Isi
   pose: Isi[]
@@ -59,7 +62,7 @@ const isi: {
       nama: '[NAMA PAKAIAN 1]',
       kalimat: '[SATU KALIMAT TENTANG PAKAIAN 1]',
       warna: '#8f6f95',
-      layar: { teks: 'gelap', fokus: [48, 40], alt: 'Model mengenakan [NAMA PAKAIAN 1]' },
+      layar: { fokus: [48, 40], alt: 'Model mengenakan [NAMA PAKAIAN 1]' },
       closeup: { teks: 'gelap', teksBawah: 'terang', fokus: [48, 40], alt: 'Close-up model mengenakan [NAMA PAKAIAN 1]' },
       detail: { fokus: [50, 20], alt: 'Close-up [NAMA PAKAIAN 1]' },
       fullbody: { fokus: [50, 50], alt: '[NAMA PAKAIAN 1] dari kepala sampai kaki' },
@@ -84,7 +87,7 @@ const isi: {
       nama: '[NAMA PAKAIAN 2]',
       kalimat: '[SATU KALIMAT TENTANG PAKAIAN 2]',
       warna: '#b08a72',
-      layar: { teks: 'gelap', fokus: [82, 40], alt: 'Model mengenakan [NAMA PAKAIAN 2]' },
+      layar: { fokus: [82, 40], alt: 'Model mengenakan [NAMA PAKAIAN 2]' },
       closeup: { teks: 'gelap', teksBawah: 'gelap', fokus: [48, 40], alt: 'Close-up model mengenakan [NAMA PAKAIAN 2]' },
       detail: { fokus: [50, 0], alt: 'Close-up [NAMA PAKAIAN 2]' },
       fullbody: { fokus: [50, 50], alt: '[NAMA PAKAIAN 2] dari kepala sampai kaki' },
@@ -109,7 +112,7 @@ const isi: {
       nama: '[NAMA PAKAIAN 3]',
       kalimat: '[SATU KALIMAT TENTANG PAKAIAN 3]',
       warna: '#e07ab0',
-      layar: { teks: 'gelap', fokus: [85, 40], alt: 'Model mengenakan [NAMA PAKAIAN 3]' },
+      layar: { fokus: [85, 40], alt: 'Model mengenakan [NAMA PAKAIAN 3]' },
       closeup: { teks: 'gelap', teksBawah: 'gelap', fokus: [64, 40], alt: 'Close-up model mengenakan [NAMA PAKAIAN 3]' },
       detail: { fokus: [50, 25], alt: 'Close-up [NAMA PAKAIAN 3]' },
       fullbody: { fokus: [50, 50], alt: '[NAMA PAKAIAN 3] dari kepala sampai kaki' },
@@ -134,7 +137,7 @@ const isi: {
       nama: '[NAMA PAKAIAN 4]',
       kalimat: '[SATU KALIMAT TENTANG PAKAIAN 4]',
       warna: '#7fb2d6',
-      layar: { teks: 'gelap', fokus: [31, 40], alt: 'Model mengenakan [NAMA PAKAIAN 4]' },
+      layar: { fokus: [31, 40], alt: 'Model mengenakan [NAMA PAKAIAN 4]' },
       closeup: { teks: 'gelap', teksBawah: 'gelap', fokus: [66, 40], alt: 'Close-up model mengenakan [NAMA PAKAIAN 4]' },
       detail: { fokus: [50, 0], alt: 'Close-up [NAMA PAKAIAN 4]' },
       fullbody: { fokus: [50, 50], alt: '[NAMA PAKAIAN 4] dari kepala sampai kaki' },
@@ -159,7 +162,7 @@ const isi: {
       nama: '[NAMA PAKAIAN 5]',
       kalimat: '[SATU KALIMAT TENTANG PAKAIAN 5]',
       warna: '#a9b0b5',
-      layar: { teks: 'gelap', fokus: [25, 40], alt: 'Model mengenakan [NAMA PAKAIAN 5]' },
+      layar: { fokus: [25, 40], alt: 'Model mengenakan [NAMA PAKAIAN 5]' },
       closeup: { teks: 'gelap', teksBawah: 'gelap', fokus: [60, 40], alt: 'Close-up model mengenakan [NAMA PAKAIAN 5]' },
       detail: { fokus: [50, 5], alt: 'Close-up [NAMA PAKAIAN 5]' },
       fullbody: { fokus: [50, 50], alt: '[NAMA PAKAIAN 5] dari kepala sampai kaki' },

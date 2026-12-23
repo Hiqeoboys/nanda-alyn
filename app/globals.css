@@ -157,69 +157,82 @@ body:has(.landing) {
 }
 .landing-nama,
 .landing-geser {
-  display: none;
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  line-height: 1.2;
+  white-space: pre;
+  pointer-events: none;
 }
-/* Nama dan ajakan menggeser hanya ada di layar portrait. */
+/* Huruf tersebar selebar foto tengah: tepi ke tepi di portrait, 60% di layar melengkung. */
+.landing-nama {
+  top: clamp(20px, 4svh, 44px);
+  left: 20%;
+  right: 20%;
+  justify-content: space-between;
+  font-size: clamp(18px, 1.6vw, 30px);
+}
+.landing b {
+  position: relative;
+  display: inline-block;
+  font-weight: 400;
+}
+.landing b i {
+  display: block;
+  font-style: normal;
+  transition: translate 1.3s var(--lambat);
+}
+.landing b i + i {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* Tiap huruf berputar ke atas tepat saat tepi foto baru lewat di bawahnya, jadi yang kanan lebih dulu. */
+.landing-nama b {
+  --t: clamp(0, (var(--maju, 0) - (1 - var(--x)) * 0.65) / 0.35, 1);
+  clip-path: inset(0 -0.1em);
+}
+.landing-nama b i {
+  transform: translateY(calc(var(--t) * var(--t) * (3 - 2 * var(--t)) * -100%));
+  transition-delay: calc(0.1s + var(--x) * 0.4s);
+}
+.landing-nama b i + i {
+  top: 100%;
+}
+.landing:not([data-terbuka]) .landing-nama i {
+  translate: 0 110%;
+}
+@media (orientation: landscape) {
+  .landing-geser {
+    display: none;
+  }
+}
 @media (orientation: portrait) {
   .landing-nama,
   .landing-geser {
-    position: absolute;
-    z-index: 2;
     left: var(--tepi);
     right: var(--tepi);
-    display: flex;
     font-size: 21px;
-    line-height: 1.2;
-    white-space: pre;
-    pointer-events: none;
   }
+  /* Di sini nama berada di atas foto, jadi warnanya mengikuti foto. */
   .landing-nama {
     top: 22px;
-    justify-content: space-between; /* huruf tersebar dari tepi ke tepi */
+    color: var(--atas-a);
+  }
+  .landing-nama i + i {
+    color: var(--atas-b);
   }
   .landing-geser {
     bottom: 24px;
     justify-content: center;
     gap: 0.5em;
+    color: var(--bawah-a);
   }
-  .landing b {
-    position: relative;
-    display: inline-block;
-    font-weight: 400;
-  }
-  .landing b i {
-    display: block;
-    font-style: normal;
-    transition: translate 1.3s var(--lambat);
-  }
-  .landing b i + i {
-    position: absolute;
-    top: 0;
-    left: 0;
-  }
-  /* Nama: tiap huruf berputar ke atas tepat saat tepi foto baru lewat di bawahnya, jadi yang kanan lebih dulu. */
-  .landing-nama b {
-    --t: clamp(0, (var(--maju, 0) - (1 - var(--x)) * 0.65) / 0.35, 1);
-    clip-path: inset(0 -0.1em);
-  }
-  .landing-nama b i {
-    color: var(--atas-a);
-    transform: translateY(calc(var(--t) * var(--t) * (3 - 2 * var(--t)) * -100%));
-    transition-delay: calc(0.1s + var(--x) * 0.4s);
-  }
-  .landing-nama b i + i {
-    top: 100%;
-    color: var(--atas-b);
-  }
-  .landing:not([data-terbuka]) .landing-nama i {
-    translate: 0 110%;
-  }
-  /* Geser: huruf depan ditarik lebih dulu, jadi katanya meregang lalu merapat lagi dari sisi seberang. */
+  /* Huruf depan ditarik lebih dulu, jadi katanya meregang lalu merapat lagi dari sisi seberang. */
   .landing-geser b {
     --t: clamp(0, (var(--maju, 0) - var(--x) * 0.4) / 0.6, 1);
   }
   .landing-geser b i {
-    color: var(--bawah-a);
     transform: translateX(calc(var(--t) * var(--t) * (3 - 2 * var(--t)) * -100vw));
     transition-delay: calc(0.8s + var(--x) * 0.35s);
   }
@@ -397,7 +410,6 @@ body:has(.landing) {
   font-size: calc(72cqw / (var(--total) * 0.68));
   line-height: 0.95;
   letter-spacing: -0.04em;
-  pointer-events: auto;
 }
 .nama-besar span:first-child {
   margin-left: -0.06em;
@@ -444,16 +456,14 @@ body:has(.landing) {
   align-items: flex-start;
   gap: 32px;
   margin-top: clamp(16px, 3.4svh, 36px);
-  pointer-events: none;
-}
-.kaki-isi > * {
-  pointer-events: auto;
+  pointer-events: none; /* ketukan di luar tombol jatuh ke foto */
 }
 .kaki-isi > p {
   max-width: 320px;
   text-wrap: pretty;
 }
 .kaki-tombol {
+  pointer-events: auto;
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -730,7 +740,6 @@ body:has(.landing) {
     text-align: right;
   }
   .kaki {
-    --teks: var(--teks-tegak) !important;
     display: flex;
     flex-direction: column;
     justify-content: space-between;

@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { situs, tentang as isiTentang, type Projek } from '@/data/projek'
-import { UKURAN, ambilGambar, fotoPose, useStage } from '@/lib/stage'
+import { fotoFooter, situs, tentang as isiTentang } from '@/data/projek'
+import { UKURAN, ambilGambar, fotoLayar, useStage } from '@/lib/stage'
 import { amati } from '@/lib/swipe'
 import { Foto } from './Foto'
 import { NamaBesar, ukuranNama } from './NamaBesar'
@@ -11,11 +11,11 @@ import { Tautan } from './Tautan'
 const TINTA = { gelap: 'var(--tinta)', terang: 'var(--dasar)' }
 const BALIK = { gelap: 'var(--dasar)', terang: 'var(--tinta)' }
 
-// Latar footer adalah foto projek berikutnya. Mengetuknya membuka projek itu.
-export function Footer({ projek: p, indeks, tentang = true }: { projek: Projek; indeks: number; tentang?: boolean }) {
+// Seluruh foto footer, termasuk area nama di atasnya, adalah tautan ke landing.
+export function Footer({ tentang = true }: { tentang?: boolean }) {
   const ref = useRef<HTMLElement>(null)
-  const nama = useRef<HTMLAnchorElement>(null)
-  const { mode } = useStage()
+  const nama = useRef<HTMLDivElement>(null)
+  const { mode, aktif } = useStage()
 
   useEffect(() => amati([nama.current!], 0.3), [])
 
@@ -26,31 +26,30 @@ export function Footer({ projek: p, indeks, tentang = true }: { projek: Projek; 
       ([e]) => {
         if (!e.isIntersecting) return
         io.disconnect()
-        void ambilGambar(fotoPose(indeks, 0), UKURAN.utama).catch(() => {})
+        void ambilGambar(fotoLayar(aktif), UKURAN.layar).catch(() => {})
         void ambilGambar(isiTentang.potret, UKURAN.potret).catch(() => {})
       },
       { rootMargin: '100% 0px' },
     )
     io.observe(ref.current!)
     return () => io.disconnect()
-  }, [mode, indeks])
+  }, [mode, aktif])
 
   const warna = {
-    '--teks': TINTA[p.layar.teks],
-    '--balik': BALIK[p.layar.teks],
-    '--teks-tegak': TINTA[p.closeup.teks],
-    '--teks-bawah': TINTA[p.closeup.teksBawah],
-    '--balik-bawah': BALIK[p.closeup.teksBawah],
+    '--teks': TINTA[fotoFooter.teks],
+    '--balik': BALIK[fotoFooter.teks],
+    '--teks-bawah': TINTA[fotoFooter.teksBawah],
+    '--balik-bawah': BALIK[fotoFooter.teksBawah],
   } as CSSProperties
 
   return (
     <footer ref={ref} className="kaki" style={warna}>
-      <Tautan href={`/projek/${p.slug}`} className="kaki-foto">
-        <Foto foto={p.layar} tegak={p.closeup} sizes={UKURAN.layar} />
+      <Tautan href="/" className="kaki-foto" aria-label={`${situs.depan} ${situs.belakang}, halaman awal`}>
+        <Foto foto={fotoFooter} sizes="(orientation: portrait) 130svh, 100vw" />
       </Tautan>
-      <Tautan ref={nama} href="/" className="nama-besar" style={ukuranNama} aria-label={`${situs.depan} ${situs.belakang}, halaman awal`}>
+      <div ref={nama} className="nama-besar" style={ukuranNama}>
         <NamaBesar />
-      </Tautan>
+      </div>
       <div className="kaki-isi">
         <p>{situs.tentang}</p>
         <div className="kaki-tombol">

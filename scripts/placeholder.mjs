@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
-import { projek, tentang } from '../data/projek.ts'
+import { fotoFooter, projek, tentang } from '../data/projek.ts'
 
 const PUBLIC = join(import.meta.dirname, '..', 'public')
 const KAIN = '#cfcfcc'
@@ -61,7 +61,7 @@ projek.forEach((p, i) => {
   p.proses.forEach((f, k) => buat(f, f.rasio > 1 ? 1800 : 1400, dasar((w, h) => proses(i, w, h)[k])))
 })
 
-for (const f of [tentang.potret, ...tentang.cerita, tentang.penutup])
+for (const f of [fotoFooter, tentang.potret, ...tentang.cerita, tentang.penutup])
   buat(f, f.rasio > 1 ? 2400 : 1500, (w, h) => `<rect width="100%" height="100%" fill="#e8e8e6"/>${taruh(0, w, h, 0.5, 0.12, 1.6)}`)
 
 // Next.js menyimpan hasil konversi per alamat. Tanpa ini, foto yang ditimpa dengan nama sama tetap tampil versi lamanya.

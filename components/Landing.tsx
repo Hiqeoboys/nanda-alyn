@@ -29,7 +29,7 @@ export function Landing() {
 
   useEffect(() => {
     if (mode === 'tunggu') return
-    // Tulisan mobile masuk bersama foto: saat layar mulai terbuka atau saat balok transisi membuka.
+    // Tulisan masuk bersama foto: saat layar mulai terbuka atau saat balok transisi membuka.
     void Promise.all([mode === 'gl' && pembukaan(), saatTerbuka()]).then(() => ref.current?.setAttribute('data-terbuka', ''))
   }, [mode])
 
@@ -38,7 +38,7 @@ export function Landing() {
     const ukuran = () => geo(el.clientWidth, el.clientHeight, portrait())
     let hover: number | null = null
 
-    // Tulisan mobile mengikuti geseran: --maju adalah perjalanan dari foto kiri ke foto kanannya.
+    // Tulisan mengikuti geseran: --maju adalah perjalanan dari foto kiri ke foto kanannya.
     const tulis = (pos: number) => {
       const kiri = projek[mod(Math.floor(pos), N)].closeup
       const kanan = projek[mod(Math.ceil(pos), N)].closeup

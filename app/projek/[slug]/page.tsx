@@ -21,7 +21,6 @@ export default async function Page({ params }: Props) {
   const { slug } = await params
   const i = projek.findIndex((p) => p.slug === slug)
   if (i < 0) notFound()
-  const lanjut = (i + 1) % projek.length
   return (
     <Fragment key={slug}>
       <main>
@@ -29,7 +28,7 @@ export default async function Page({ params }: Props) {
         <Pose projek={projek[i]} />
         <Proses projek={projek[i]} />
       </main>
-      <Footer projek={projek[lanjut]} indeks={lanjut} />
+      <Footer />
     </Fragment>
   )
 }

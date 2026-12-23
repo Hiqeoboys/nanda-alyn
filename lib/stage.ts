@@ -69,8 +69,8 @@ export const tenang = () => cocok('(prefers-reduced-motion: reduce)')
 // ---------- Foto
 
 export const UKURAN = { layar: '100vw', utama: '(orientation: portrait) 78vw, 64vw', potret: '(orientation: portrait) 70vw, 28vw' }
-const fotoLayar = (i: number) => (portrait() ? projek[i].closeup : projek[i].layar)
-export const fotoPose = (i: number, k: number) =>
+export const fotoLayar = (i: number) => (portrait() ? projek[i].closeup : projek[i].layar)
+const fotoPose = (i: number, k: number) =>
   k ? projek[i].pose[k - 1] : portrait() ? projek[i].fullbody : projek[i].detail
 
 const cache = new Map<string, Promise<Shot>>()
