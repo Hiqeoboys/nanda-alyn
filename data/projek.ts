@@ -26,8 +26,8 @@ export const situs = {
   belakang: 'ALYN',
   geser: 'GESER',
   tentang: '[2 KALIMAT TENTANG SIAPA AKU]',
-  email: '[EMAIL]',
-  linkedin: '[URL LINKEDIN]',
+  email: 'ganti-email@example.com', // placeholder, ganti dengan alamat asli
+  linkedin: 'https://www.linkedin.com/in/ganti-username', // placeholder, ganti dengan alamat profil asli
 }
 
 // Halaman About me. Ukuran dan letak foto diatur di globals.css, urutannya mengikuti daftar ini.
