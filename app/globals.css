@@ -1,0 +1,814 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --tinta: #1b1c1a;
+  --dasar: #fbfbfa;
+  --tepi: clamp(20px, 2.6vw, 44px);
+  --lambat: cubic-bezier(0.76, 0, 0.24, 1);
+  --atas: max(44px, 8svh);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  position: relative;
+  overflow-x: clip;
+  color: var(--tinta);
+  background: var(--dasar);
+  /* Tint pakaian aktif: lightness tetap 97%, warnanya hampir hilang. */
+  background: oklch(from var(--warna, #fbfbfa) 0.972 calc(min(c, 0.12) * 0.06) h);
+  transition: background-color 1.2s ease;
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  font: inherit;
+}
+ul,
+ol {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--fokus);
+}
+picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 4px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Kanvas ---------- */
+
+.panggung {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100lvh;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.panggung[data-landing] {
+  visibility: visible;
+}
+[data-mode='datar'] .panggung {
+  display: none;
+}
+.svh {
+  position: absolute;
+  height: 100svh;
+}
+
+.halaman {
+  position: relative;
+}
+
+/* Balok transisi antarhalaman. Geraknya ada di lib/stage.ts. */
+.tirai {
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  height: 100lvh;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  overflow: hidden;
+  visibility: hidden;
+}
+[data-tirai] .tirai {
+  visibility: visible;
+}
+.tirai i {
+  margin-right: -1px; /* tidak ada garis tipis di antara balok */
+  background: #ebecec;
+  transform: scaleY(0);
+}
+@media (orientation: portrait) {
+  .tirai i:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+[data-mode='datar'] main {
+  animation: muncul 0.3s ease;
+}
+@keyframes muncul {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Landing ---------- */
+
+/* Landing hanya satu layar, tidak ada yang bisa digulir. */
+body:has(.landing) {
+  height: 100svh;
+  overflow: hidden;
+}
+.landing {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.landing a {
+  position: absolute;
+  inset: 23.5svh 20% auto;
+  height: 53svh;
+  pointer-events: none;
+}
+.landing [data-aktif] a {
+  z-index: 1;
+  pointer-events: auto;
+}
+.landing-nama,
+.landing-geser {
+  display: none;
+}
+/* Nama dan ajakan menggeser hanya ada di layar portrait. */
+@media (orientation: portrait) {
+  .landing-nama,
+  .landing-geser {
+    position: absolute;
+    z-index: 2;
+    left: var(--tepi);
+    right: var(--tepi);
+    display: flex;
+    font-size: 21px;
+    line-height: 1.2;
+    white-space: pre;
+    pointer-events: none;
+  }
+  .landing-nama {
+    top: 22px;
+    justify-content: space-between; /* huruf tersebar dari tepi ke tepi */
+  }
+  .landing-geser {
+    bottom: 24px;
+    justify-content: center;
+    gap: 0.5em;
+  }
+  .landing b {
+    position: relative;
+    display: inline-block;
+    font-weight: 400;
+  }
+  .landing b i {
+    display: block;
+    font-style: normal;
+    transition: translate 1.3s var(--lambat);
+  }
+  .landing b i + i {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  /* Nama: tiap huruf berputar ke atas tepat saat tepi foto baru lewat di bawahnya, jadi yang kanan lebih dulu. */
+  .landing-nama b {
+    --t: clamp(0, (var(--maju, 0) - (1 - var(--x)) * 0.65) / 0.35, 1);
+    clip-path: inset(0 -0.1em);
+  }
+  .landing-nama b i {
+    color: var(--atas-a);
+    transform: translateY(calc(var(--t) * var(--t) * (3 - 2 * var(--t)) * -100%));
+    transition-delay: calc(0.1s + var(--x) * 0.4s);
+  }
+  .landing-nama b i + i {
+    top: 100%;
+    color: var(--atas-b);
+  }
+  .landing:not([data-terbuka]) .landing-nama i {
+    translate: 0 110%;
+  }
+  /* Geser: huruf depan ditarik lebih dulu, jadi katanya meregang lalu merapat lagi dari sisi seberang. */
+  .landing-geser b {
+    --t: clamp(0, (var(--maju, 0) - var(--x) * 0.4) / 0.6, 1);
+  }
+  .landing-geser b i {
+    color: var(--bawah-a);
+    transform: translateX(calc(var(--t) * var(--t) * (3 - 2 * var(--t)) * -100vw));
+    transition-delay: calc(0.8s + var(--x) * 0.35s);
+  }
+  .landing-geser b i + i {
+    left: 100vw;
+    color: var(--bawah-b);
+  }
+  .landing:not([data-terbuka]) .landing-geser i {
+    translate: 100vw 0;
+  }
+}
+[data-mode='datar'] .landing picture {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+[data-mode='datar'] .landing [data-aktif] picture {
+  opacity: 1;
+}
+
+/* ---------- Detail: galeri pose ---------- */
+
+.pose {
+  --lebar: 64cqw;
+  --tinggi: 78svh;
+  --langkah: calc(var(--lebar) + 2cqw);
+  container-type: inline-size;
+  height: 100svh;
+  padding-top: var(--atas);
+  overflow: hidden;
+}
+.pose-jalur {
+  position: relative;
+  height: 78svh;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pose-jalur:active {
+  cursor: grabbing;
+}
+.pose-jalur:focus-visible {
+  outline-offset: -4px;
+}
+.bingkai {
+  position: absolute;
+  top: 0;
+  left: calc(50cqw - var(--lebar) / 2);
+  width: var(--lebar);
+  height: var(--tinggi);
+  overflow: hidden;
+  background: #e9e9e7;
+  /* Tepi dalam foto tetangga tidak bergeser saat bingkainya mengecil ke 0.94. */
+  transform: translate3d(calc(var(--o) * var(--langkah) - var(--c) * var(--lebar) * 0.03), 0, 0) scale(calc(1 - 0.06 * var(--a)));
+  will-change: transform;
+}
+.bingkai:not([data-aktif]) {
+  cursor: pointer;
+}
+/* Isi foto tertinggal 15% dari bingkainya. Perbesarannya persis menutup ruang yang ditinggalkan. */
+.bingkai img {
+  transform: translate3d(calc(var(--c) * -15%), 0, 0) scale(calc(1 + 0.3 * var(--a)));
+  will-change: transform;
+}
+.pose-teks {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 32px;
+  width: 64cqw;
+  margin: 2svh auto 0;
+}
+.pose-teks h1 {
+  font-size: clamp(15px, 3.1svh, 32px);
+  line-height: 1.15;
+}
+.pose-teks p {
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+
+/* ---------- Detail: proses ---------- */
+
+.proses {
+  position: relative;
+  margin-top: 22svh;
+}
+.proses-layar {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.proses ol {
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  height: 100svh;
+  padding-inline: 9vw;
+}
+.proses[data-kunci] {
+  margin-top: 12svh;
+}
+[data-kunci] .proses-layar {
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+.proses li {
+  --t: 60svh;
+  width: calc(var(--t) * var(--r));
+  padding-top: var(--y, 0px);
+  flex: none;
+}
+.proses li:nth-child(1) { --t: 64svh; --y: 14svh; }
+.proses li:nth-child(2) { --t: 36svh; --y: 46svh; margin-left: 5vw; }
+.proses li:nth-child(3) { --t: 46svh; --y: 9svh; margin-left: 9vw; }
+.proses li:nth-child(4) { --t: 52svh; --y: 34svh; margin-left: 4vw; }
+.proses li:nth-child(5) { --t: 60svh; --y: 16svh; margin-left: 11vw; }
+.proses li:nth-child(6) { --t: 40svh; --y: 40svh; margin-left: 5vw; }
+.proses li:nth-child(7) { --t: 78svh; --y: 8svh; margin-left: 12vw; }
+
+.proses-foto {
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  background: #e9e9e7;
+}
+.proses figcaption {
+  margin-top: 12px;
+  text-wrap: pretty;
+}
+/* --buka: 0 tertutup, 1 terbuka penuh dari kiri ke kanan. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .proses-foto,
+  .cerita-foto {
+    clip-path: inset(0 calc((1 - var(--buka, 0)) * 100%) 0 0);
+  }
+  .proses-foto img {
+    transform: scale(calc(1.12 - var(--buka, 0) * 0.12));
+  }
+  .proses figcaption,
+  .cerita figcaption {
+    opacity: calc((var(--buka, 0) - 0.7) * 4);
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (orientation: landscape) {
+  .proses li[data-tampak] {
+    --buka: 1;
+  }
+  .proses-foto {
+    transition: clip-path 1.4s var(--lambat);
+  }
+  .proses-foto img {
+    transition: transform 1.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .proses figcaption {
+    transition: opacity 0.8s ease 0.7s;
+  }
+}
+
+/* ---------- Nama besar: footer dan pembuka About me ---------- */
+
+:root {
+  --nama-atas: clamp(32px, 9svh, 96px);
+}
+/* Ukuran huruf dihitung dari jumlah huruf. Nama berisi huruf terlebar (W, M) pun tetap satu baris. */
+.nama-besar {
+  container-type: inline-size;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.nama-besar span {
+  font-size: calc(72cqw / (var(--total) * 0.68));
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  pointer-events: auto;
+}
+.nama-besar span:first-child {
+  margin-left: -0.06em;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .nama-besar span {
+    transform: translateX(-110%);
+    transition: transform 1.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nama-besar span:last-child {
+    transform: translateX(110%);
+  }
+  .nama-besar[data-tampak] span {
+    transform: none;
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.kaki {
+  position: relative;
+  min-height: 100svh;
+  margin-top: 14svh;
+  padding: var(--nama-atas) var(--tepi) clamp(28px, 6svh, 64px);
+  overflow: hidden;
+  color: var(--teks);
+}
+.kaki-foto {
+  position: absolute;
+  inset: 0;
+  background: #e9e9e7;
+}
+.kaki-foto:focus-visible {
+  outline-offset: -8px;
+}
+.kaki :focus-visible {
+  outline-color: currentColor;
+}
+.kaki-isi {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 32px;
+  margin-top: clamp(16px, 3.4svh, 36px);
+  pointer-events: none;
+}
+.kaki-isi > * {
+  pointer-events: auto;
+}
+.kaki-isi > p {
+  max-width: 320px;
+  text-wrap: pretty;
+}
+.kaki-tombol {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.kaki-tombol a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  min-height: 48px;
+  padding: 0 28px;
+  overflow: hidden;
+  border: 1px solid;
+  border-color: var(--teks);
+  transition: color 0.5s var(--lambat);
+}
+.kaki-tombol a::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: var(--teks);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.5s var(--lambat);
+}
+.kaki-tombol span {
+  position: relative;
+}
+@media (hover: hover) {
+  .kaki-tombol a:hover {
+    color: var(--balik);
+  }
+  .kaki-tombol a:hover::before {
+    transform: none;
+  }
+}
+.kaki-tombol a:active {
+  color: var(--balik);
+}
+.kaki-tombol a:active::before {
+  transform: none;
+}
+/* ---------- About me ---------- */
+
+.tentang {
+  position: relative;
+  overflow-x: clip;
+}
+.tentang > section,
+.tentang > figure {
+  position: relative;
+}
+.benang {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.benang svg {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 1.3;
+}
+.benang .jarum {
+  top: -4px;
+  left: -2px;
+  fill: var(--tinta);
+  stroke: none;
+  transform-origin: 2px 4px;
+  will-change: transform;
+}
+
+.tentang-buka {
+  height: 100svh;
+  padding: var(--nama-atas) var(--tepi) 0;
+  touch-action: pan-y pinch-zoom;
+}
+.kain {
+  position: absolute;
+  top: max(14px, 4.4svh);
+  left: calc(var(--tepi) + (100% - 2 * var(--tepi)) * var(--celah));
+  width: min(26vw, 53svh);
+  aspect-ratio: 2 / 3;
+  transform: translateX(-50%);
+}
+/* Potret datar hanya untuk mode tanpa WebGL. Selain itu fotonya dicetak di atas kain. */
+.kain picture {
+  opacity: 0;
+}
+[data-mode='datar'] .kain picture {
+  opacity: 1;
+}
+@media (scripting: none) {
+  .kain picture {
+    opacity: 1;
+  }
+}
+.kain-kanvas {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+.simpul-tepi {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--tepi);
+  height: 100%;
+}
+
+.tentang-kalimat {
+  padding: 20svh var(--tepi) 16svh;
+}
+.tentang-kalimat p {
+  max-width: 19em;
+  margin-left: 16vw;
+  font-size: clamp(26px, 4.3vw, 78px);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+}
+
+.cerita figure {
+  position: relative;
+}
+.cerita figure:nth-child(1) {
+  width: 56vw;
+}
+.cerita figure:nth-child(2) {
+  width: 27vw;
+  margin: -9vw 8vw 0 auto;
+}
+.cerita figure:nth-child(3) {
+  width: 33vw;
+  margin: 4vw 0 0 15vw;
+}
+.cerita-foto {
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  background: #e9e9e7;
+}
+/* Foto sedikit lebih tinggi dari bingkainya, jadi isinya bisa bergerak lebih lambat. */
+.cerita-foto picture {
+  height: 116%;
+  margin-top: -8%;
+}
+.cerita figcaption,
+.tentang-penutup figcaption {
+  margin-top: 12px;
+  text-wrap: pretty;
+}
+.cerita figure:nth-child(1) figcaption,
+.tentang-penutup figcaption {
+  padding-inline: var(--tepi);
+}
+
+.tentang-penutup {
+  margin-top: 26svh;
+}
+.tentang-penutup > div {
+  aspect-ratio: 16 / 9;
+  max-height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  background: #e9e9e7;
+  clip-path: inset(calc(var(--tutup, 0) * 14%) calc(var(--tutup, 0) * 36%));
+}
+.tentang-penutup img {
+  transform: scale(calc(1 + var(--tutup, 0) * 0.25));
+}
+
+.hilang {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  height: 100svh;
+}
+.hilang a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Portrait ---------- */
+
+@media (orientation: portrait) {
+  :root {
+    --atas: max(56px, 7.5svh);
+  }
+  img {
+    object-position: var(--fokus-tegak);
+  }
+
+  /* Setinggi layar tanpa bilah alamat, supaya foto selalu sampai ke tepi bawah. */
+  .landing,
+  .svh {
+    height: 100lvh;
+  }
+  .landing a {
+    inset: 0;
+    height: auto;
+  }
+  .landing a:focus-visible {
+    outline-color: var(--teks-atas);
+    outline-offset: -8px;
+  }
+  /* Lebar mengikuti foto 1:2 pada layar yang lebih pendek, jadi kepala dan kaki tidak pernah terpotong. */
+  .pose {
+    --lebar: min(78cqw, 36svh);
+    --tinggi: 72svh;
+    --langkah: calc(var(--lebar) + 3cqw);
+  }
+  .pose-jalur {
+    height: 72svh;
+  }
+  .pose-teks {
+    display: block;
+    width: min(78cqw, max(36svh, 300px));
+    margin-top: 2.4svh;
+  }
+  .pose-teks h1 {
+    font-size: 22px;
+  }
+  .pose-teks p {
+    margin-top: 4px;
+  }
+
+  /* Tersusun ke bawah dengan lebar dan sisi yang bergantian. Fotonya terbuka seiring scroll. */
+  .proses {
+    margin-top: 14svh;
+  }
+  .proses-layar {
+    overflow: visible;
+  }
+  .proses ol {
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+  }
+  .proses li:nth-child(n) {
+    width: var(--w);
+    margin: 15svh 0 0 var(--x, 0);
+    padding: 0;
+  }
+  .proses li:nth-child(1) { --w: 80vw; margin-top: 0; }
+  .proses li:nth-child(2) { --w: 54vw; --x: calc(46vw - var(--tepi)); margin-top: 11svh; }
+  .proses li:nth-child(3) { --w: 100vw; }
+  .proses li:nth-child(4) { --w: 62vw; --x: var(--tepi); }
+  .proses li:nth-child(5) { --w: 86vw; --x: 14vw; margin-top: 12svh; }
+  .proses li:nth-child(6) { --w: 58vw; --x: 16vw; }
+  .proses li:nth-child(7) { --w: 100vw; margin-top: 18svh; }
+  .proses li:is(:nth-child(1), :nth-child(3), :nth-child(7)) figcaption {
+    padding-inline: var(--tepi);
+  }
+  .proses li:nth-child(5) figcaption {
+    padding-right: var(--tepi);
+  }
+
+  .nama-besar {
+    display: block;
+  }
+  .nama-besar span {
+    display: block;
+    font-size: calc(75cqw / (var(--panjang) * 0.68));
+  }
+  .nama-besar span:last-child {
+    text-align: right;
+  }
+  .kaki {
+    --teks: var(--teks-tegak) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: clamp(28px, 6svh, 56px);
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .kaki-isi {
+    --teks: var(--teks-bawah);
+    --balik: var(--balik-bawah);
+    display: block;
+    color: var(--teks);
+  }
+  .kaki-tombol {
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .kaki-tombol a {
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  .tentang-buka {
+    height: auto;
+    min-height: 100svh;
+    padding-top: clamp(28px, 6svh, 56px);
+    padding-bottom: 6svh;
+  }
+  .kain {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: min(70vw, 33svh);
+    margin: 6svh auto 0;
+    transform: none;
+  }
+  .simpul-tepi {
+    top: 24%;
+    height: 76%;
+  }
+  .tentang-kalimat {
+    padding: 8svh var(--tepi) 14svh;
+  }
+  .tentang-kalimat p {
+    margin-left: 9vw;
+    font-size: clamp(28px, 8.4vw, 56px);
+  }
+  .cerita figure:nth-child(1) {
+    width: 92vw;
+  }
+  .cerita figure:nth-child(2) {
+    width: 58vw;
+    margin: 13svh var(--tepi) 0 auto;
+  }
+  .cerita figure:nth-child(3) {
+    width: 74vw;
+    margin: 13svh 0 0;
+  }
+  .cerita figure:nth-child(3) figcaption {
+    padding-left: var(--tepi);
+  }
+  .tentang-penutup {
+    margin-top: 16svh;
+  }
+  .tentang-penutup > div {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity, color, background-color !important;
+    transition-duration: 0.25s !important;
+    transition-delay: 0s !important;
+  }
+}
