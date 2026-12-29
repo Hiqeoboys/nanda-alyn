@@ -13,11 +13,10 @@ export type Crop = [x: number, y: number, w: number, h: number]
 
 const clamp = (min: number, max: number, v: number) => Math.min(max, Math.max(min, v))
 
-export function geo(w: number, h: number, portrait: boolean): Geo {
+export function geo(w: number, h: number): Geo {
   const a = w / h
-  if (portrait) return { W: 2, gap: 0, h: 2 / a, d0: 1, k: 0 }
-  // 0.88R pada 16:9. Mengikuti rasio viewport agar layar tetap 39% di tengah dan 78% di tepi.
-  const tinggi = clamp(0.66, 1.1, 1.5644 / a)
+  // 0.88R pada 16:9. Mengikuti rasio viewport agar layar tetap 39% di tengah dan 78% di tepi, baik landscape maupun portrait.
+  const tinggi = clamp(0.66, 4.2, 1.5644 / a)
   return { W: 2.164, gap: 0.02, h: tinggi, d0: 2, k: 1 } // busur 124 derajat
 }
 

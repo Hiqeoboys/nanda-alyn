@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { projek } from '@/data/projek'
 import { cover, geo, wrap, zoom } from '@/lib/geo'
-import { S, portrait, sambungGpu, setMode, wake } from '@/lib/stage'
+import { S, sambungGpu, setMode, wake } from '@/lib/stage'
 
 const N = projek.length
 
@@ -115,7 +115,7 @@ function Isi({ svh }: { svh: () => number }) {
   }, [size, svh, advance])
 
   useFrame(({ camera }) => {
-    const g = geo(S.w, S.h, portrait())
+    const g = geo(S.w, S.h)
     const cam = camera as THREE.PerspectiveCamera
     cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(S.h / S.w))
     cam.aspect = S.w / S.h
@@ -143,8 +143,7 @@ function Isi({ svh }: { svh: () => number }) {
       u.uFoto.value = shot && ambil(shot.bitmap)
       if (!shot) return
       const [x, y, w, h] = zoom(cover(shot.ratio, shot.fokus, rasio), S.zoom[i])
-      // Portrait: isi foto bergerak lebih lambat daripada bingkainya.
-      u.uCrop.value.set(g.k ? x : x + off * 0.3 * w, y, w, h)
+      u.uCrop.value.set(x, y, w, h)
     })
   })
 

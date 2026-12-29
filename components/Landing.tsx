@@ -4,16 +4,15 @@ import gsap from 'gsap'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { projek, situs } from '@/data/projek'
 import { geo, hit, mod, wrap } from '@/lib/geo'
-import { S, pembukaan, portrait, saatTerbuka, setPos, sibuk, siapkan, tenang, useStage, wake } from '@/lib/stage'
+import { S, pembukaan, saatTerbuka, setPos, sibuk, siapkan, tenang, useStage, wake } from '@/lib/stage'
 import { buatSwipe } from '@/lib/swipe'
 import { Foto } from './Foto'
 import { Tautan } from './Tautan'
 
 const N = projek.length
-const TINTA = { gelap: '#1b1c1a', terang: '#fbfbfa' }
 const NAMA = `${situs.depan} ${situs.belakang}`
 
-// Tiap huruf punya dua salinan: warna untuk foto yang pergi dan untuk foto yang datang. --x letaknya, 0 kiri sampai 1 kanan.
+// Tiap huruf punya dua salinan agar bergulir mulus saat foto berganti. --x letaknya, 0 kiri sampai 1 kanan.
 const huruf = (teks: string) =>
   [...teks].map((h, i) => (
     <b key={i} style={{ '--x': i / (teks.length - 1) } as CSSProperties}>
@@ -35,18 +34,12 @@ export function Landing() {
 
   useEffect(() => {
     const el = ref.current!
-    const ukuran = () => geo(el.clientWidth, el.clientHeight, portrait())
+    const ukuran = () => geo(el.clientWidth, el.clientHeight)
     let hover: number | null = null
 
     // Tulisan mengikuti geseran: --maju adalah perjalanan dari foto kiri ke foto kanannya.
     const tulis = (pos: number) => {
-      const kiri = projek[mod(Math.floor(pos), N)].closeup
-      const kanan = projek[mod(Math.ceil(pos), N)].closeup
       el.style.setProperty('--maju', String(pos - Math.floor(pos)))
-      el.style.setProperty('--atas-a', TINTA[kiri.teks])
-      el.style.setProperty('--atas-b', TINTA[kanan.teks])
-      el.style.setProperty('--bawah-a', TINTA[kiri.teksBawah])
-      el.style.setProperty('--bawah-b', TINTA[kanan.teksBawah])
     }
     tulis(S.pos)
 
@@ -120,7 +113,7 @@ export function Landing() {
 
   return (
     <main ref={ref} className="landing">
-      <style>{`:root{--warna:${projek[aktif].warna};--teks-atas:${TINTA[projek[aktif].closeup.teks]}}`}</style>
+      <style>{`:root{--warna:${projek[aktif].warna}}`}</style>
       <h1 className="sr">
         {situs.depan} {situs.belakang}
       </h1>
@@ -145,9 +138,11 @@ export function Landing() {
       <div className="landing-nama" aria-hidden>
         {huruf(NAMA)}
       </div>
-      <div className="landing-geser" aria-hidden>
-        {huruf(situs.geser)}
-      </div>
+      <p className="landing-petunjuk">
+        {situs.petunjuk.map((baris) => (
+          <span key={baris}>{baris}</span>
+        ))}
+      </p>
     </main>
   )
 }

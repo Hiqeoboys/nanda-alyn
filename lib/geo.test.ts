@@ -4,21 +4,15 @@ import { cover, geo, hit, wrap } from './geo.ts'
 
 const dekat = (a: number, b: number, e = 0.01) => assert.ok(Math.abs(a - b) <= e, `${a} bukan ${b}`)
 
-for (const [w, h] of [[1440, 900], [1920, 1080], [844, 390]]) {
+for (const [w, h] of [[1440, 900], [1920, 1080], [844, 390], [390, 844], [375, 667], [768, 1024]]) {
   test(`layar ${w}x${h}: 39% di tengah, 78% di tepi, foto tengah 60% lebar`, () => {
-    const g = geo(w, h, false)
+    const g = geo(w, h)
     const tinggi = (sudut: number) => ((g.h / (1 + Math.cos(sudut))) * w) / 2 / h
     dekat(tinggi(0), 0.39)
     dekat(tinggi(Math.PI / 2), 0.78)
     dekat(Math.tan(g.W / 4), 0.6)
   })
 }
-
-test('portrait: satu foto persis seukuran layar', () => {
-  const g = geo(390, 844, true)
-  dekat(((g.W / g.d0) * 390) / 2, 390)
-  dekat(((g.h / g.d0) * 390) / 2, 844)
-})
 
 test('loop: panel pindah sisi hanya saat jauh di luar pandangan', () => {
   for (let pos = -12; pos < 12; pos += 0.01) {
@@ -34,9 +28,16 @@ test('cover mengikuti titik fokus', () => {
 })
 
 test('hit mengenali foto tengah, tetangga, dan ruang kosong', () => {
-  const g = geo(1440, 900, false)
+  const g = geo(1440, 900)
   assert.equal(hit(g, 1440, 900, 720, 450), 0)
   assert.equal(hit(g, 1440, 900, 60, 450), -1)
   assert.equal(hit(g, 1440, 900, 1400, 450), 1)
   assert.equal(hit(g, 1440, 900, 720, 100), null)
+
+  const gp = geo(390, 844)
+  assert.equal(hit(gp, 390, 844, 195, 422), 0)
+  assert.equal(hit(gp, 390, 844, 24, 422), -1)
+  assert.equal(hit(gp, 390, 844, 366, 422), 1)
+  assert.equal(hit(gp, 390, 844, 195, 80), null)
+  assert.equal(hit(gp, 390, 844, 195, 780), null)
 })

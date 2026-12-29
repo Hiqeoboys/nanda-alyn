@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
 import { Tautan } from '@/components/Tautan'
 
-export const metadata: Metadata = { title: 'Halaman tidak ditemukan' }
+export const metadata: Metadata = {
+  title: 'Halaman tidak ditemukan',
+  robots: { index: false, follow: false },
+}
 
 export default function NotFound() {
   return (
